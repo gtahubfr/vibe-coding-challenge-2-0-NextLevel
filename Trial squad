@@ -1,0 +1,4 @@
+git checkout -b feat-trial-squad
+git add .
+git commit -m "Add trial squad feature while preserving Phase 1"
+git push -u origin feat-trial-squad
