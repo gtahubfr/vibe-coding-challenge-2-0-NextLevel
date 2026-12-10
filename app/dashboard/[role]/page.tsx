@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getSession } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/mongodb";
+import { User } from "@/models/User";
 import { Player } from "@/models/Player";
 import { PracticeSession } from "@/models/PracticeSession";
 import { MatchRecord } from "@/models/MatchRecord";
@@ -17,6 +19,7 @@ interface PageProps {
 }
 
 export default async function RoleDashboardPage(props: PageProps) {
+  await connection();
   const { role } = await props.params;
   const session = await getSession();
 
@@ -50,7 +53,7 @@ export default async function RoleDashboardPage(props: PageProps) {
   // COACH VIEW
   if (role === "coach") {
     const rawPlayers = await Player.find()
-      .populate("userId", "name email")
+      .populate({ path: "userId", select: "name email", model: User })
       .sort({ createdAt: -1 })
       .lean();
 
@@ -118,7 +121,7 @@ export default async function RoleDashboardPage(props: PageProps) {
   // SCOUT VIEW
   if (role === "scout") {
     const rawPlayers = await Player.find()
-      .populate("userId", "name email")
+      .populate({ path: "userId", select: "name email", model: User })
       .sort({ createdAt: -1 })
       .lean();
 
@@ -168,7 +171,7 @@ export default async function RoleDashboardPage(props: PageProps) {
 
   // PLAYER VIEW
   let playerRecord = await Player.findOne({ userId: session.userId })
-    .populate("userId", "name email")
+    .populate({ path: "userId", select: "name email", model: User })
     .lean();
 
   if (!playerRecord) {

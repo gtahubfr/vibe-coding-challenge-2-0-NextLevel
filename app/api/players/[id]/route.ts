@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession, checkOwnership } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/mongodb";
+import { User } from "@/models/User";
 import { Player } from "@/models/Player";
 import { PracticeSession } from "@/models/PracticeSession";
 import { MatchRecord } from "@/models/MatchRecord";
@@ -22,8 +23,8 @@ export async function GET(request: Request, { params }: RouteParams) {
 
     // Support querying by either Player._id or Player.userId
     const player =
-      (await Player.findById(id).populate("userId", "name email role")) ||
-      (await Player.findOne({ userId: id }).populate("userId", "name email role"));
+      (await Player.findById(id).populate({ path: "userId", select: "name email role", model: User })) ||
+      (await Player.findOne({ userId: id }).populate({ path: "userId", select: "name email role", model: User }));
 
     if (!player) {
       return NextResponse.json({ error: "Player not found" }, { status: 404 });

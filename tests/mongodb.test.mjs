@@ -48,3 +48,16 @@ test("connectToDatabase returns existing promise when connection in flight", asy
   assert.deepStrictEqual(conn, { fake: true });
 });
 
+test("User and Player models register schemas safely without duplicate registration", async () => {
+  const mongooseModule = await import("mongoose");
+  const mongoose = mongooseModule.default;
+  const { User } = await import("../models/User.ts");
+  const { Player } = await import("../models/Player.ts");
+
+  assert.strictEqual(User.modelName, "User");
+  assert.strictEqual(Player.modelName, "Player");
+  assert.strictEqual(mongoose.models.User, User);
+  assert.strictEqual(mongoose.models.Player, Player);
+  assert.strictEqual(Player.schema.path("userId").options.ref, "User");
+});
+

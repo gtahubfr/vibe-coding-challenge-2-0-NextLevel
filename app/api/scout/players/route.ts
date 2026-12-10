@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession, assertRole } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/mongodb";
+import { User } from "@/models/User";
 import { Player } from "@/models/Player";
 import { PracticeSession } from "@/models/PracticeSession";
 import { MatchRecord } from "@/models/MatchRecord";
@@ -14,7 +15,7 @@ export async function GET() {
     await connectToDatabase();
 
     const rawPlayers = await Player.find()
-      .populate("userId", "name email")
+      .populate({ path: "userId", select: "name email", model: User })
       .sort({ createdAt: -1 })
       .lean();
 
